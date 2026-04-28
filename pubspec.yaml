@@ -1,0 +1,43 @@
+name: sql_ide_app
+description: SQL IDE for non-tech users in Drivee style - Now with Supabase
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  provider: ^6.1.1
+  supabase_flutter: ^2.8.0
+  path: ^1.8.3
+  fl_chart: ^0.66.0
+  intl: ^0.18.1
+  google_fonts: ^6.1.0
+  flutter_dotenv: ^5.1.0
+  # Local LLM support
+  onnxruntime: ^1.4.1
+  ollama_dart: ^0.1.0
+  llamadart: ^0.6.10
+  # JSON handling for prompts
+  json_annotation: ^4.8.1
+  freezed_annotation: ^2.4.1
+  # HTTP for Ollama API
+  http: ^1.1.0
+  # PDF generation
+  pdf: ^3.10.7
+  printing: ^5.12.0
+  # URL launcher for API key links
+  url_launcher: ^6.2.5
+
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.1
+
+flutter:
+  uses-material-design: true
+  assets:
+    - .env
