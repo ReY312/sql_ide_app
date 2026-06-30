@@ -1,200 +1,198 @@
-# SQL IDE App
+# STATS — Natural Language to SQL
 
-A Flutter-based SQL IDE designed for non-technical users, featuring natural language query generation powered by AI/LLM integration and Supabase backend.
+В проекте две независимые версии одного приложения:
 
-## Features
+| Версия | Стек | Команда |
+|--------|------|---------|
+| **Node.js (SPA)** | HTML/CSS/JS + Express | `npm start` |
+| **Flutter (Web)** | Dart/Flutter + Supabase | `flutter run -d chrome` |
 
-- **Natural Language to SQL**: Convert plain English queries into SQL using AI models
-- **Multiple LLM Support**: 
-  - Local models (Ollama, LlamaDart, ONNX Runtime)
-  - API-based models (OpenAI, Anthropic, Google, etc.)
-- **Interactive Schema Explorer**: Browse and understand your database structure
-- **Visual Data Representation**: Charts and graphs for query results
-- **Saved Reports**: Store and reuse frequently used queries
-- **PDF Export**: Export query results and reports
-- **Real-time Query Execution**: Execute SQL queries against Supabase database
-- **Query Explanations**: Understand what your SQL queries do
+Обе версии используют одну базу данных Supabase и общую папку `supabase/migrations/`.
 
-## Tech Stack
+---
 
-- **Framework**: Flutter 3.0+
-- **Backend**: Supabase (PostgreSQL)
-- **State Management**: Provider
-- **AI/LLM**: 
-  - Ollama Dart
-  - LlamaDart
-  - ONNX Runtime
-- **Charts**: FL Chart
-- **UI**: Google Fonts, Material Design
+## Версия 1: Node.js SPA (рекомендуется)
 
-## Prerequisites
+Современное одностраничное приложение на чистом HTML/CSS/JS.  
+Серверная часть — Express, авторизация через `stats_users`, платежи через ЮKassa.
 
-- Flutter SDK 3.0.0 or higher
-- Dart SDK 3.0.0 or higher
-- Supabase account and project
-- (Optional) Local LLM setup (Ollama, ONNX models)
+### Требования
 
-## Installation
+- Node.js 18+
+- npm
+- Аккаунт Supabase (бесплатный)
+- (Опционально) ЮKassa для приёма платежей
 
-1. Clone the repository:
+### Установка
+
 ```bash
-git clone <repository-url>
-cd sql_ide_app
+# 1. Склонировать репозиторий
+cd stats
+
+# 2. Установить зависимости
+npm install
+
+# 3. Настроить окружение
+cp .env.example .env
 ```
 
-2. Install dependencies:
+Заполните `.env`:
+
+```env
+SUPABASE_URL=https://your-project.supabase.co
+SUPABASE_ANON_KEY=your-anon-key
+
+# ЮKassa (только если нужны платежи)
+YOOKASSA_SHOP_ID=your-shop-id
+YOOKASSA_SECRET_KEY=your-secret-key
+```
+
+### Настройка Supabase
+
+1. Создайте проект в [supabase.com](https://supabase.com)
+2. Откройте SQL Editor
+3. Выполните миграции по порядку:
+   - `supabase/migrations/001_initial_schema.sql`
+   - `supabase/migrations/002_add_column_values_function.sql`
+   - `supabase/migrations/003_create_stats_users.sql`
+   - `supabase/migrations/004_add_paid_at.sql`
+
+### Запуск
+
+```bash
+npm start
+```
+
+Сервер стартует на `http://localhost:3000`.
+
+| URL | Назначение |
+|-----|------------|
+| `/` | Лендинг с ценами и формой оплаты |
+| `/app` | SPA: логин и работа с STATS |
+| `/purchase-success.html` | Страница после оплаты |
+| `/subscription-success.html` | Страница после подписки |
+
+### Платежи (ЮKassa)
+
+Для тестирования используются цены 10₽ и 100₽.  
+Реальные цены меняются в `index.html` (функция `openPayment`).
+
+После оплаты:
+1. Генерируется пароль
+2. Пароль показывается на странице успеха
+3. Пользователь переходит на `/app?login=1` и входит
+
+### API endpoints
+
+| Метод | Путь | Назначение |
+|-------|------|------------|
+| POST | `/api/auth/login` | Вход (email + password) |
+| POST | `/api/auth/status` | Проверка сессии |
+| POST | `/api/payment/create` | Создать платёж ЮKassa |
+| GET | `/api/payment/success` | Callback после оплаты |
+| POST | `/api/payment/webhook` | Webhook ЮKassa |
+| POST | `/api/llm/proxy` | Прокси к LLM-провайдерам |
+| GET | `/api/password/check` | Проверить наличие пароля |
+
+### Структура (Node.js)
+
+```
+stats/
+├── server.js                  # Express-сервер (все роуты)
+├── index.html                 # Лендинг / продающая страница
+├── purchase-success.html      # Страница успешной покупки
+├── subscription-success.html  # Страница успешной подписки
+├── .env                       # Переменные окружения
+├── public/
+│   ├── index.html             # SPA (интерфейс STATS)
+│   ├── css/style.css          # Стили
+│   └── js/
+│       ├── main.js            # Инициализация
+│       ├── ui.js              # Логин, сессия, UI
+│       ├── llm.js             # Провайдеры LLM
+│       ├── supabase.js        # Клиент Supabase
+│       ├── schema.js          # Schema explorer
+│       ├── query.js           # Выполнение запросов
+│       ├── chart.js           # Графики
+│       ├── pdf.js             # Экспорт PDF
+│       └── saved-reports.js   # Сохранённые отчёты
+└── supabase/migrations/       # SQL миграции
+```
+
+---
+
+## Версия 2: Flutter (исходная)
+
+Исходная версия на Flutter с компиляцией в веб.  
+Папка `lib/` содержит Dart-код, `web/` — точки входа.
+
+### Требования
+
+- Flutter SDK 3.0+
+- Dart SDK 3.0+
+- Supabase проект
+
+### Установка
+
 ```bash
 flutter pub get
 ```
 
-3. Set up environment variables:
-   - Copy `.env.example` to `.env`
-   - Add your Supabase credentials:
-```env
-SUPABASE_URL=https://your-project.supabase.co
-SUPABASE_ANON_KEY=your-anon-key-here
-```
+Настройка `.env` по примеру `.env.example`.
 
-4. Set up Supabase database:
-   - Run the migrations in `supabase/migrations/` folder
-   - Execute `001_initial_schema.sql` to create tables and functions
-   - Execute `002_add_column_values_function.sql` for additional functionality
+### Запуск
 
-## Running the App
-
-### Web
 ```bash
+# Веб-версия
 flutter run -d chrome
-```
 
-### Desktop (Windows/macOS/Linux)
-```bash
+# Десктоп
 flutter run -d windows
-# or
 flutter run -d macos
-# or
 flutter run -d linux
-```
 
-### Mobile (Android/iOS)
-```bash
-flutter run -d android
-# or
-flutter run -d ios
-```
-
-## Project Structure
-
-```
-lib/
-├── main.dart                 # App entry point
-├── models/                   # Data models
-│   ├── saved_report.dart
-│   └── trip.dart
-├── providers/                # State management
-│   ├── llm_provider.dart
-│   ├── query_provider.dart
-│   ├── saved_reports_provider.dart
-│   └── schema_provider.dart
-├── screens/                  # UI screens
-│   └── home_screen.dart
-├── services/                 # Business logic
-│   ├── api_llm_service.dart
-│   ├── llm_engine_registry.dart
-│   ├── local_llm_service.dart
-│   ├── model_cache_service.dart
-│   ├── pdf_export_service.dart
-│   ├── runanywhere_engine.dart
-│   └── supabase_helper.dart
-├── templates/                # Prompt templates
-│   └── sql_prompt_template.dart
-└── widgets/                  # Reusable UI components
-    ├── chart_widget.dart
-    ├── explanation_card.dart
-    ├── llm_config_panel.dart
-    ├── query_input_widget.dart
-    ├── results_widget.dart
-    ├── saved_reports_sidebar.dart
-    └── schema_explorer.dart
-```
-
-## Configuration
-
-### LLM Setup
-
-The app supports multiple LLM backends:
-
-1. **Local Models** (Ollama):
-   - Install Ollama from [ollama.ai](https://ollama.ai)
-   - Pull a model: `ollama pull llama2`
-   - Configure in the LLM settings panel
-
-2. **API Models**:
-   - Configure API keys in the LLM settings panel
-   - Supported providers: OpenAI, Anthropic, Google, etc.
-
-### Database Schema
-
-The app uses Supabase PostgreSQL with:
-- `saved_reports` table for storing user queries
-- RPC functions for secure SQL execution
-- Row Level Security (RLS) policies
-
-## Usage
-
-1. **Connect to Database**: Configure Supabase credentials in `.env`
-2. **Explore Schema**: Use the schema explorer to understand your database structure
-3. **Write Natural Language Queries**: Type questions in plain English
-4. **Generate SQL**: Let the AI convert your query to SQL
-5. **Execute & Visualize**: Run queries and view results as tables or charts
-6. **Save Reports**: Store frequently used queries for quick access
-7. **Export**: Download results as PDF
-
-## Development
-
-### Running Tests
-```bash
-flutter test
-```
-
-### Building for Production
-
-**Web:**
-```bash
+# Сборка для продакшена
 flutter build web
-```
-
-**Windows:**
-```bash
 flutter build windows
 ```
 
-**Android:**
-```bash
-flutter build apk
-# or
-flutter build appbundle
+### Структура (Flutter)
+
+```
+lib/
+├── main.dart                  # Точка входа
+├── providers/                 # Состояние (Provider)
+├── screens/                   # Экраны
+├── services/                  # Сервисы (LLM, Supabase, PDF)
+├── models/                    # Модели данных
+├── templates/                 # Prompt-шаблоны
+└── widgets/                   # Компоненты UI
 ```
 
-## Security Notes
+---
 
-- The app uses Supabase RLS for database security
-- SQL execution is limited to SELECT queries only
-- Anonymous access is enabled for demo purposes (configure RLS policies for production)
-- Never commit `.env` file with real credentials
+## Настройка ЮKassa
 
-## Contributing
+1. Зарегистрируйтесь в [ЮKassa](https://yookassa.ru)
+2. Получите `shopId` и `secretKey`
+3. Укажите их в `.env`
+4. В личном кабинете ЮKassa настройте webhook:
+   - URL: `https://your-domain.com/api/payment/webhook`
+   - События: `payment.succeeded`, `payment.waiting_for_capture`
 
-1. Fork the repository
-2. Create a feature branch
-3. Commit your changes
-4. Push to the branch
-5. Create a Pull Request
+---
 
-## License
+## Безопасность
 
-This project is licensed under the author license.
+- Никогда не коммитьте `.env` с реальными ключами
+- Supabase URL и key читаются из `.env` на сервере (не шлются с клиента)
+- Пароли хешируются bcrypt
+- Доступ к `/app` — только после оплаты (проверка `is_paid` и 30 дней)
+- LLM API-ключи хранятся в localStorage браузера
 
-## Support
+---
 
-For issues and questions, please open an issue in the repository.
+## Лицензия
+
+Проприетарное ПО. Все права защищены.  
+Распространение, копирование и модификация без письменного разрешения автора запрещены.
